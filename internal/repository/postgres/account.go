@@ -27,10 +27,7 @@ func (r *AccountRepository) TransferTx(ctx context.Context, transfer domain.Tran
 	// 1. Sort Account IDs to prevent Deadlocks
 	// Always lock the lower ID first.
 	// This ensures that two concurrent transfers (A -> B and B -> A) don't deadlock waiting for each other.
-	firstID, secondID := transfer.FromAccountID, transfer.ToAccountID
-	if firstID > secondID {
-		firstID, secondID = secondID, firstID
-	}
+	firstID, secondID := sortAccountIDs(transfer.FromAccountID, transfer.ToAccountID)
 
 	// 2. Lock the accounts
 	// We use SELECT ... FOR UPDATE to lock the rows.
@@ -78,6 +75,13 @@ func (r *AccountRepository) TransferTx(ctx context.Context, transfer domain.Tran
 	}
 
 	return tx.Commit()
+}
+
+func sortAccountIDs(a, b int) (int, int) {
+	if a > b {
+		return b, a
+	}
+	return a, b
 }
 
 func (r *AccountRepository) lockAccount(ctx context.Context, tx *sql.Tx, id int) error {

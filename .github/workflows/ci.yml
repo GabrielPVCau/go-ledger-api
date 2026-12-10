@@ -13,7 +13,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.22"
-      - name: Vet and Build
+      - name: Vet, Test, and Build
         run: |
           go vet ./...
+          go test -race -v ./...
           go build ./...
