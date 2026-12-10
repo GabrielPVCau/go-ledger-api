@@ -4,14 +4,19 @@ import (
 	"context"
 
 	"github.com/gabrielcau/ledger-system/internal/domain"
-	"github.com/gabrielcau/ledger-system/internal/repository/postgres"
 )
 
-type LedgerService struct {
-	repo *postgres.AccountRepository
+// AccountRepository defines persistence operations required by LedgerService.
+type AccountRepository interface {
+	TransferTx(ctx context.Context, transfer domain.Transfer) error
+	GetBalance(ctx context.Context, id int) (int64, error)
 }
 
-func NewLedgerService(repo *postgres.AccountRepository) *LedgerService {
+type LedgerService struct {
+	repo AccountRepository
+}
+
+func NewLedgerService(repo AccountRepository) *LedgerService {
 	return &LedgerService{repo: repo}
 }
 
